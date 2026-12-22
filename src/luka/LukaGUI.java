@@ -1,5 +1,6 @@
 package luka;
 
+import java.awt.Color;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -169,5 +170,90 @@ public class LukaGUI extends JFrame implements ActionListener {
 	
 	@Override
 	public void actionPerformed(ActionEvent e) {
+		if (e.getSource() == cbTip) {
+			promeniPolje();
+		} else if (e.getSource() == btnPristani) {
+			pristaniBrod();
+		} else if (e.getSource() == btnIsplovi) {
+			isploviBrod();
+		}
+	}
+
+	private void promeniPolje() {
+		String tip = (String) cbTip.getSelectedItem();
+		if (tip.equals("Tanker") || tip.equals("Kontejnerski")) {
+			lblDodatno.setText("Nosivost (t)");
+		} else {
+			lblDodatno.setText("Broj putnika");
+		}
+	}
+
+	private void pristaniBrod() {
+		try {
+			String tip = (String) cbTip.getSelectedItem();
+			String naziv = txtNaziv.getText();
+			double duzina = Double.parseDouble(txtDuzina.getText());
+			int dani = Integer.parseInt(txtDani.getText());
+
+			Brod brod;
+			if (tip.equals("Tanker")) {
+				brod = new Tanker(naziv, duzina, dani, Double.parseDouble(txtDodatno.getText()));
+			} else if (tip.equals("Kontejnerski")) {
+				brod = new KontejnerskiBrod(naziv, duzina, dani, Double.parseDouble(txtDodatno.getText()));
+			} else if (tip.equals("Kruzer")) {
+				brod = new Kruzer(naziv, duzina, dani, Integer.parseInt(txtDodatno.getText()));
+			} else {
+				brod = new Trajekt(naziv, duzina, dani, Integer.parseInt(txtDodatno.getText()));
+			}
+
+			luka.pristani(brod);
+			osveziTabelu();
+			ocistiFormu();
+			prikaziPoruku("Brod " + brod.getNaziv() + " je pristao.");
+		} catch (NumberFormatException ex) {
+			prikaziGresku("Duzina, broj dana i poslednje polje moraju biti brojevi!");
+		} catch (IllegalArgumentException ex) {
+			prikaziGresku(ex.getMessage());
+		}
+	}
+
+	private void isploviBrod() {
+		Brod brod = izabraniBrod();
+		if (brod == null) {
+			return;
+		}
+		try {
+			luka.isplovi(brod);
+			osveziTabelu();
+			prikaziPoruku("Brod " + brod.getNaziv() + " je isplovio.");
+		} catch (IllegalArgumentException ex) {
+			prikaziGresku(ex.getMessage());
+		}
+	}
+
+	private Brod izabraniBrod() {
+		int red = tabela.getSelectedRow();
+		if (red == -1) {
+			prikaziGresku("Prvo izaberite brod iz tabele!");
+			return null;
+		}
+		return luka.getBrodovi().get(red);
+	}
+
+	private void ocistiFormu() {
+		txtNaziv.setText("");
+		txtDuzina.setText("");
+		txtDani.setText("");
+		txtDodatno.setText("");
+	}
+
+	private void prikaziGresku(String tekst) {
+		lblPoruka.setForeground(Color.RED);
+		lblPoruka.setText("<html>" + tekst + "</html>");
+	}
+
+	private void prikaziPoruku(String tekst) {
+		lblPoruka.setForeground(new Color(0, 128, 0));
+		lblPoruka.setText("<html>" + tekst + "</html>");
 	}
 }

@@ -176,6 +176,10 @@ public class LukaGUI extends JFrame implements ActionListener {
 			pristaniBrod();
 		} else if (e.getSource() == btnIsplovi) {
 			isploviBrod();
+		} else if (e.getSource() == btnNaPopravku) {
+			posaljiNaPopravku();
+		} else if (e.getSource() == btnZavrsiPopravku) {
+			zavrsiPopravku();
 		}
 	}
 
@@ -231,6 +235,34 @@ public class LukaGUI extends JFrame implements ActionListener {
 		}
 	}
 
+	private void posaljiNaPopravku() {
+		Brod brod = izabraniBrod();
+		if (brod == null) {
+			return;
+		}
+		try {
+			brod.posaljiNaPopravku();
+			osveziTabelu();
+			prikaziPoruku("Brod " + brod.getNaziv() + " je poslat na popravku.");
+		} catch (IllegalArgumentException ex) {
+			prikaziGresku(ex.getMessage());
+		}
+	}
+
+	private void zavrsiPopravku() {
+		Brod brod = izabraniBrod();
+		if (brod == null) {
+			return;
+		}
+		try {
+			brod.zavrsiPopravku();
+			osveziTabelu();
+			prikaziPoruku("Popravka broda " + brod.getNaziv() + " je zavrsena.");
+		} catch (IllegalArgumentException ex) {
+			prikaziGresku(ex.getMessage());
+		}
+	}
+	
 	private Brod izabraniBrod() {
 		int red = tabela.getSelectedRow();
 		if (red == -1) {
